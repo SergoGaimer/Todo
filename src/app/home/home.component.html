@@ -1,8 +1,124 @@
-<ActionBar>
-  <Label text="Home"></Label>
-</ActionBar>
 
-<GridLayout>
-  <!-- Add your page content here -->
-  <Label text="Hello" class="text-lg text-center"></Label>
-</GridLayout>
+  <ActionBar class="head">
+    <Label title="ToDo" text="ToDo"></Label>
+  </ActionBar>
+
+    <GridLayout>
+        <StackLayout *ngIf="tasks.length === 0"> <!-- Если задачи отсутствуют-->
+          <Label text="Задачи отсутствуют!" class="no_task"></Label>
+        </StackLayout>
+
+        <StackLayout *ngIf="tasks.length > 0"> <!-- Если задачи присутствуют -->
+          <Button text="Фильтр задач" (tap)="filter_open = !filter_open" class="filter_button"></Button>
+          <StackLayout *ngIf="filter_open" class="filter_list">
+            <Button text="Все задачи" (tap)="filter = 'all'"></Button>
+            <Button text="Только выполненные" (tap)="filter = 'complete'"></Button>
+            <Button text="Только невыполненные" (tap)="filter = 'not_complete'"></Button>
+          </StackLayout>
+          
+          <StackLayout *ngIf="filter === 'all'">
+            <StackLayout *ngFor="let task of tasks; let i = index">
+                <StackLayout class="task" [style.backgroundColor]="tasks[i].color" orientation="horizontal">
+                  <Switch [(ngModel)]="task.status"></Switch>
+                  <StackLayout class="content">
+                    <Label [text]="task.name" class="name_task" [class.done]="task.status" textWrap="true"></Label>
+                    <Label [text]="task.date" class="date_task" [class.done]="task.status"></Label>
+                  </StackLayout>
+                  <FlexboxLayout (tap)="edit_task(i)" class="edit">
+                    <Image src="~/assets/edit.png"></Image>
+                  </FlexboxLayout>
+                  <FlexboxLayout (tap)="delete_task(i)" class="edit">
+                    <Image src="~/assets/del.png"></Image>
+                  </FlexboxLayout>
+                </StackLayout>
+            </StackLayout>
+          </StackLayout>
+
+          <StackLayout *ngIf="filter === 'complete'">
+            <StackLayout *ngFor="let task of true_tasks; let i = index">
+                <StackLayout class="task" [style.backgroundColor]="tasks[i].color" orientation="horizontal">
+                  <Switch [(ngModel)]="task.status"></Switch>
+                  <StackLayout class="content">
+                    <Label [text]="task.name" class="name_task" [class.done]="task.status" textWrap="true"></Label>
+                    <Label [text]="task.date" class="date_task" [class.done]="task.status"></Label>
+                  </StackLayout>
+                  <FlexboxLayout (tap)="edit_task(i)" class="edit">
+                    <Image src="~/assets/edit.png"></Image>
+                  </FlexboxLayout>
+                  <FlexboxLayout (tap)="delete_task(i)" class="edit">
+                    <Image src="~/assets/del.png"></Image>
+                  </FlexboxLayout>
+                </StackLayout>
+            </StackLayout>
+          </StackLayout>
+
+          <StackLayout *ngIf="filter === 'not_complete'">
+            <StackLayout *ngFor="let task of false_tasks; let i = index">
+                <StackLayout class="task" [style.backgroundColor]="tasks[i].color" orientation="horizontal">
+                  <Switch [(ngModel)]="task.status"></Switch>
+                  <StackLayout class="content">
+                    <Label [text]="task.name" class="name_task" [class.done]="task.status" textWrap="true"></Label>
+                    <Label [text]="task.date" class="date_task" [class.done]="task.status"></Label>
+                  </StackLayout>
+                  <FlexboxLayout (tap)="edit_task(i)" class="edit">
+                    <Image src="~/assets/edit.png"></Image>
+                  </FlexboxLayout>
+                  <FlexboxLayout (tap)="delete_task(i)" class="edit">
+                    <Image src="~/assets/del.png"></Image>
+                  </FlexboxLayout>
+                </StackLayout>
+            </StackLayout>
+          </StackLayout>
+
+        </StackLayout>
+
+      <GridLayout *ngIf="add_window_modal" class="overlay"> <!-- Модальное окно добавления задачи -->
+        <StackLayout class="modal_window">
+          <Label text="Добавить задачу" class="add_task"></Label>
+          <TextField [(ngModel)]="name_task" hint="Название" class="name" required></TextField>
+          <TextField hint="Дата выполнения" [(ngModel)]="date_task_str" (tap)="select_date()" editable="false" class="name" required></TextField>
+          <FlexboxLayout>
+            <Label text="Выбрать цвет" class="choice_color"></Label>
+            <Switch [(ngModel)]="colors"></Switch>
+          </FlexboxLayout>
+          <FlexboxLayout *ngIf="colors">
+            <Button style="background-color: red;" (tap)="select_color('red')" class="color_button"></Button>
+            <Button style="background-color: green;" (tap)="select_color('green')" class="color_button"></Button>
+            <Button style="background-color: black;" (tap)="select_color('black')" class="color_button"></Button>
+            <Button style="background-color: blue;" (tap)="select_color('blue')" class="color_button"></Button>
+          </FlexboxLayout>
+          <Label text="Цвет задачи" [style.Color]="choice_color" class="add_task"></Label>
+          <GridLayout>
+            <Label text="Добавить" (tap)="add_task()" class="add"></Label>
+            <Label text="Отмена" (tap)="add_window_modal = false; colors = false" class="cancel"></Label>
+          </GridLayout>
+        </StackLayout>
+      </GridLayout>
+
+      <GridLayout *ngIf="edit_window_modal" class="overlay"> <!-- Модальное окно изменения задачи-->
+        <StackLayout class="modal_window">
+          <Label text="Редактировать задачу" class="add_task"></Label>
+          <TextField [(ngModel)]="edit_name_task" class="name" required></TextField>
+          <TextField [(ngModel)]="edit_date_task" (tap)="select_date()" editable="false" class="name" required></TextField>
+          <FlexboxLayout>
+            <Label text="Выбрать цвет" class="choice_color"></Label>
+            <Switch [(ngModel)]="colors"></Switch>
+          </FlexboxLayout>
+          <FlexboxLayout *ngIf="colors">
+            <Button style="background-color: red;" (tap)="select_color('red')" class="color_button"></Button>
+            <Button style="background-color: green;" (tap)="select_color('green')" class="color_button"></Button>
+            <Button style="background-color: black;" (tap)="select_color('black')" class="color_button"></Button>
+            <Button style="background-color: blue;" (tap)="select_color('blue')" class="color_button"></Button>
+          </FlexboxLayout>
+          <Label text="Цвет задачи" [style.Color]="choice_color" class="add_task"></Label>
+          <GridLayout>
+            <Label text="Изменить" (tap)="complete_edit_task()" class="add"></Label>
+            <Label text="Отмена" (tap)="edit_window_modal = false; colors = false" class="cancel"></Label>
+          </GridLayout>
+        </StackLayout>
+      </GridLayout>
+
+        <StackLayout> 
+          <Button text="+" (tap)="add_window_modal = true" class="button_add_task"></Button> <!-- Кнопка добавления задачи -->
+        </StackLayout>
+    </GridLayout>
